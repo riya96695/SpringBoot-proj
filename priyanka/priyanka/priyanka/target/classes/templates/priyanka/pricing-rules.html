@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Solar Pricing Rules | PS07 Solar Admin</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container admin-header-flex">
+            <div>
+                <a th:href="@{/admin/leads}" class="breadcrumb-link">&larr; Back to Pipeline Dashboard</a>
+                <span class="eyebrow">Tariff &amp; Equipment Engine</span>
+                <h1>Manage Solar Pricing &amp; Yield Rules</h1>
+                <p class="lead-sub">Adjust panel wattage, installation cost per kW, electricity tariff, and peak sun hours used live by the Rooftop Solar Estimator.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div th:if="${flashSuccess}" class="alert alert-success mb-16" role="status" th:text="${flashSuccess}"></div>
+            <div th:if="${flashError}" class="alert alert-error mb-16" role="alert" th:text="${flashError}"></div>
+
+            <!-- Existing Pricing Rules -->
+            <div class="rules-stack">
+                <div class="card" th:each="rule : ${rules}">
+                    <div class="card-header-row">
+                        <div>
+                            <span class="eyebrow" th:text="${'Region: ' + rule.region}">DEFAULT</span>
+                            <h2 th:text="${rule.ruleName}">Standard Residential Rooftop 2026</h2>
+                        </div>
+                        <span class="badge" th:classappend="${rule.active ? ' badge-won' : ' badge-lost'}"
+                              th:text="${rule.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span>
+                    </div>
+
+                    <form th:action="@{/admin/pricing-rules/{id}(id=${rule.id})}" method="post">
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label>Rule Name</label>
+                                <input type="text" name="ruleName" th:value="${rule.ruleName}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Region Code</label>
+                                <input type="text" name="region" th:value="${rule.region}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select name="active">
+                                    <option value="true" th:selected="${rule.active}">Active</option>
+                                    <option value="false" th:selected="${!rule.active}">Inactive</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Panel Wattage (W)</label>
+                                <input type="number" step="1" min="100" name="panelWattageWatts" th:value="${rule.panelWattageWatts}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Panel Area (m²)</label>
+                                <input type="number" step="0.01" min="0.5" name="panelAreaSqM" th:value="${rule.panelAreaSqM}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Usable Roof Ratio (0.20–1.00)</label>
+                                <input type="number" step="0.01" min="0.20" max="1.00" name="usableRoofRatio" th:value="${rule.usableRoofRatio}" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label>Peak Sun Hours / Day</label>
+                                <input type="number" step="0.1" min="1.0" max="10.0" name="peakSunHoursPerDay" th:value="${rule.peakSunHoursPerDay}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>System Efficiency (0.50–0.99)</label>
+                                <input type="number" step="0.01" min="0.50" max="0.99" name="systemEfficiency" th:value="${rule.systemEfficiency}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>CO₂ Factor (kg / kWh)</label>
+                                <input type="number" step="0.01" min="0.01" name="co2KgPerKwh" th:value="${rule.co2KgPerKwh}" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label>Cost per kW (₹)</label>
+                                <input type="number" step="100" min="1000" name="costPerKw" th:value="${rule.costPerKw}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Base Installation Fee (₹)</label>
+                                <input type="number" step="100" min="0" name="baseInstallationFee" th:value="${rule.baseInstallationFee}" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Electricity Tariff (₹/kWh)</label>
+                                <input type="number" step="0.10" min="1.00" name="electricityTariffPerKwh" th:value="${rule.electricityTariffPerKwh}" required />
+                            </div>
+                        </div>
+
+                        <div class="actions-row mt-16">
+                            <button type="submit" class="btn btn-primary btn-sm">Update Pricing Rule</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Add New Pricing Rule -->
+            <div class="card mt-24">
+                <h2>Create New Regional / Segment Pricing Rule</h2>
+                <form th:action="@{/admin/pricing-rules}" th:object="${newRule}" method="post">
+                    <div class="form-grid-3">
+                        <div class="form-group">
+                            <label for="newRuleName">Rule Name *</label>
+                            <input type="text" id="newRuleName" th:field="*{ruleName}" placeholder="e.g. Industrial Tariff 2026" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newRegion">Region Code *</label>
+                            <input type="text" id="newRegion" th:field="*{region}" placeholder="e.g. INDUSTRIAL" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newActive">Active</label>
+                            <select id="newActive" th:field="*{active}">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newWattage">Panel Wattage (W)</label>
+                            <input type="number" id="newWattage" step="1" min="100" th:field="*{panelWattageWatts}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newPanelArea">Panel Area (m²)</label>
+                            <input type="number" id="newPanelArea" step="0.01" min="0.5" th:field="*{panelAreaSqM}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newUsableRatio">Usable Roof Ratio</label>
+                            <input type="number" id="newUsableRatio" step="0.01" min="0.20" max="1.00" th:field="*{usableRoofRatio}" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newSunHours">Peak Sun Hours / Day</label>
+                            <input type="number" id="newSunHours" step="0.1" min="1.0" max="10.0" th:field="*{peakSunHoursPerDay}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newEfficiency">System Efficiency</label>
+                            <input type="number" id="newEfficiency" step="0.01" min="0.50" max="0.99" th:field="*{systemEfficiency}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newCo2">CO₂ Factor (kg / kWh)</label>
+                            <input type="number" id="newCo2" step="0.01" min="0.01" th:field="*{co2KgPerKwh}" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newCostPerKw">Cost per kW (₹)</label>
+                            <input type="number" id="newCostPerKw" step="100" min="1000" th:field="*{costPerKw}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newBaseFee">Base Installation Fee (₹)</label>
+                            <input type="number" id="newBaseFee" step="100" min="0" th:field="*{baseInstallationFee}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="newTariff">Electricity Tariff (₹/kWh)</label>
+                            <input type="number" id="newTariff" step="0.10" min="1.00" th:field="*{electricityTariffPerKwh}" required />
+                        </div>
+                    </div>
+
+                    <div class="actions-row mt-16">
+                        <button type="submit" class="btn btn-secondary">Create Pricing Rule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>

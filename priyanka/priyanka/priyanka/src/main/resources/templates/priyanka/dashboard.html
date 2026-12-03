@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Sales Pipeline Dashboard | PS07 Solar Admin</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container admin-header-flex">
+            <div>
+                <span class="eyebrow">Admin Sales Pipeline · Priyanka Module</span>
+                <h1>Solar Lead Management &amp; Conversion Console</h1>
+                <p class="lead-sub">Filter customer enquiries, monitor rooftop pipeline value, update sales stages, and manage pricing rules.</p>
+            </div>
+            <div class="actions-row">
+                <a th:href="@{/admin/pricing-rules}" class="btn btn-secondary">Manage Pricing Rules</a>
+                <a th:href="@{/admin/cms}" class="btn btn-outline">Website CMS</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <!-- KPI Row -->
+            <div class="kpi-highlight-grid kpi-4-col">
+                <div class="kpi-tile kpi-accent">
+                    <span class="kpi-label">Active Solar Leads</span>
+                    <strong class="kpi-value" th:text="${stats.totalActiveLeads()}">0</strong>
+                    <span class="kpi-meta"><span th:text="${stats.totalEstimatedKw()}">0</span> kW Total Capacity</span>
+                </div>
+                <div class="kpi-tile">
+                    <span class="kpi-label">Pipeline Value</span>
+                    <strong class="kpi-value"
+                            th:text="${'₹' + #numbers.formatDecimal(stats.totalPipelineValueInr(), 1, 'COMMA', 0, 'POINT')}">₹0</strong>
+                    <span class="kpi-meta">Across non-spam active leads</span>
+                </div>
+                <div class="kpi-tile">
+                    <span class="kpi-label">Won Installations</span>
+                    <strong class="kpi-value"
+                            th:text="${'₹' + #numbers.formatDecimal(stats.wonValueInr(), 1, 'COMMA', 0, 'POINT')}">₹0</strong>
+                    <span class="kpi-meta"><strong th:text="${stats.conversionRatePct() + '%'}">0%</strong> conversion rate</span>
+                </div>
+                <div class="kpi-tile">
+                    <span class="kpi-label">Spam Protection</span>
+                    <strong class="kpi-value" th:text="${stats.blockedSpamAttempts()}">0</strong>
+                    <span class="kpi-meta"><span th:text="${stats.spamFlaggedLeads()}">0</span> flagged in DB</span>
+                </div>
+            </div>
+
+            <!-- Stage Distribution Pills -->
+            <div class="card stage-strip-card mt-24">
+                <div class="stage-strip-header">
+                    <h2>Pipeline Breakdown by Stage</h2>
+                    <a th:href="@{/admin/leads}" class="btn btn-outline btn-sm">View All Stages</a>
+                </div>
+                <div class="stage-pills-grid">
+                    <a th:each="stg : ${stages}"
+                       th:href="@{/admin/leads(stage=${stg.name()})}"
+                       class="stage-stat-pill"
+                       th:classappend="${filter.stage == stg ? ' is-selected' : ''}">
+                        <span class="badge" th:classappend="${stg.badgeClass}" th:text="${stg.displayName}">New</span>
+                        <strong class="stage-count" th:text="${stats.stageCounts().get(stg)}">0</strong>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="card mt-24">
+                <form th:action="@{/admin/leads}" th:object="${filter}" method="get" class="admin-filter-form">
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label for="keyword">Search Lead / Customer / City / Estimate</label>
+                            <input type="text" id="keyword" th:field="*{keyword}" placeholder="e.g. LD-, Aarav, Bengaluru, EST-" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stage">Pipeline Stage</label>
+                            <select id="stage" th:field="*{stage}">
+                                <option value="">All Stages</option>
+                                <option th:each="stg : ${stages}" th:value="${stg}" th:text="${stg.displayName}">Stage</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="propertyType">Property Type</label>
+                            <select id="propertyType" th:field="*{propertyType}">
+                                <option value="">All Properties</option>
+                                <option th:each="pt : ${propertyTypes}" th:value="${pt}" th:text="${pt.displayName}">Residential</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estimateLinked">Estimate Linked</label>
+                            <select id="estimateLinked" th:field="*{estimateLinked}">
+                                <option value="">Any</option>
+                                <option value="true">With Rooftop Estimate</option>
+                                <option value="false">Without Estimate</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-actions-row">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" th:field="*{includeSpam}" />
+                            <span>Include spam-flagged leads</span>
+                        </label>
+                        <div class="actions-row">
+                            <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                            <a th:href="@{/admin/leads}" class="btn btn-outline btn-sm">Reset</a>
+                            <a th:href="@{/admin/leads/export.csv(keyword=${filter.keyword}, stage=${filter.stage}, propertyType=${filter.propertyType}, estimateLinked=${filter.estimateLinked}, includeSpam=${filter.includeSpam})}"
+                               class="btn btn-secondary btn-sm">Export CSV</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Leads Table -->
+            <div class="card mt-24">
+                <div class="card-header-row">
+                    <h2>Customer Solar Enquiries (<span th:text="${#lists.size(leads)}">0</span>)</h2>
+                </div>
+
+                <div th:if="${#lists.isEmpty(leads)}" class="empty-results">
+                    <p>No solar leads match the selected filter criteria.</p>
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(leads)}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Lead Code</th>
+                            <th>Customer &amp; Contact</th>
+                            <th>Location &amp; Property</th>
+                            <th>Solar Estimate</th>
+                            <th>Pipeline Stage</th>
+                            <th>Owner &amp; Follow-Up</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="lead : ${leads}" th:classappend="${lead.spamFlagged ? ' row-spam' : ''}">
+                            <td>
+                                <a th:href="@{/admin/leads/{id}(id=${lead.id})}" class="code-link" th:text="${lead.leadCode}">LD-1234</a>
+                                <div class="muted-xs" th:if="${lead.createdAt != null}"
+                                     th:text="${#temporals.format(lead.createdAt, 'dd MMM yyyy HH:mm')}">Date</div>
+                                <span th:if="${lead.spamFlagged}" class="badge badge-lost">SPAM</span>
+                            </td>
+                            <td>
+                                <strong th:text="${lead.customerName}">Customer</strong>
+                                <div class="muted-xs" th:text="${lead.email}">email</div>
+                                <div class="muted-xs" th:text="${lead.phone}">phone</div>
+                            </td>
+                            <td>
+                                <div th:text="${lead.city}">City</div>
+                                <div class="muted-xs" th:text="${lead.propertyType.displayName}">Residential</div>
+                            </td>
+                            <td>
+                                <div th:if="${lead.estimateCode != null}">
+                                    <strong th:text="${lead.estimateCode}">EST-123</strong>
+                                    <div class="muted-xs">
+                                        <span th:text="${lead.estimatedCapacityKw + ' kW'}">5 kW</span>
+                                        <span th:if="${lead.estimatedInstallationCost != null}"
+                                              th:text="${' · ₹' + #numbers.formatDecimal(lead.estimatedInstallationCost, 1, 'COMMA', 0, 'POINT')}"></span>
+                                    </div>
+                                </div>
+                                <div th:if="${lead.estimateCode == null}" class="muted-xs">
+                                    <span th:if="${lead.roofAreaSqM != null}" th:text="${lead.roofAreaSqM + ' m² manual'}">100 m²</span>
+                                    <span th:if="${lead.roofAreaSqM == null}">No blueprint</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${lead.stage.badgeClass}" th:text="${lead.stageDisplayName}">New</span>
+                            </td>
+                            <td>
+                                <div th:text="${lead.assignedSalesRep != null ? lead.assignedSalesRep : 'Unassigned'}">Rep</div>
+                                <div class="muted-xs" th:if="${lead.nextFollowUpDate != null}"
+                                     th:text="${'Follow-up: ' + lead.nextFollowUpDate}">Follow-up</div>
+                            </td>
+                            <td>
+                                <a th:href="@{/admin/leads/{id}(id=${lead.id})}" class="btn btn-primary btn-sm">Manage</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>
