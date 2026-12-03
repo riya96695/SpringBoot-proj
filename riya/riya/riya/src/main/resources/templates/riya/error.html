@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Resource Not Found | PS07 Solar</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="section-pad">
+        <div class="container narrow-container">
+            <div class="card">
+                <span class="badge badge-lost" th:text="${errorStatus != null ? 'HTTP ' + errorStatus : 'Not Found'}">HTTP 404</span>
+                <h1 class="mt-16">We Could Not Find That Record</h1>
+                <p class="muted-sm" th:text="${errorMessage != null ? errorMessage : 'The requested page or solar record does not exist.'}">Not found</p>
+                <div class="actions-row mt-24">
+                    <a th:href="@{/}" class="btn btn-primary">Return Home</a>
+                    <a th:href="@{/estimator}" class="btn btn-outline">Solar Estimator</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>

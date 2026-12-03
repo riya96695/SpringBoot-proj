@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>PS07 Solar | Rooftop Solar Estimator &amp; Lead Engine</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="hero-band">
+        <div class="container hero-grid">
+            <div>
+                <span class="eyebrow">Unified Rooftop Solar Platform</span>
+                <h1 th:text="${cmsBlocks['HERO_MAIN'] != null ? cmsBlocks['HERO_MAIN'].title : 'Design Your Rooftop Solar System & Cut Power Bills up to 80%'}">
+                    Design Your Rooftop Solar System
+                </h1>
+                <p class="hero-sub"
+                   th:text="${cmsBlocks['HERO_MAIN'] != null ? cmsBlocks['HERO_MAIN'].contentBody : 'Draw your roof on satellite imagery, estimate yield & payback in seconds, and book an engineering site survey.'}">
+                    Draw your roof on satellite imagery.
+                </p>
+                <div class="hero-actions">
+                    <a th:href="@{${cmsBlocks['HERO_MAIN'] != null && cmsBlocks['HERO_MAIN'].ctaUrl != null ? cmsBlocks['HERO_MAIN'].ctaUrl : '/estimator'}}"
+                       class="btn btn-primary btn-lg"
+                       th:text="${cmsBlocks['HERO_MAIN'] != null && cmsBlocks['HERO_MAIN'].ctaLabel != null ? cmsBlocks['HERO_MAIN'].ctaLabel : 'Launch Rooftop Estimator'}">
+                        Launch Rooftop Estimator
+                    </a>
+                    <a th:href="@{/enquiry}" class="btn btn-outline btn-lg">Book Free Site Survey</a>
+                    <a th:href="@{/track}" class="btn btn-outline btn-lg">Track Lead Status</a>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <span class="eyebrow">Live Tariff &amp; Hardware Benchmarks</span>
+                <h2>Active Solar Rules Powered by Dwig Engine</h2>
+                <div class="hero-stats">
+                    <div class="hero-stat-box">
+                        <span>Residential Module</span>
+                        <strong th:text="${defaultRule.panelWattageWatts + ' W'}">550 W</strong>
+                    </div>
+                    <div class="hero-stat-box">
+                        <span>Residential Tariff</span>
+                        <strong th:text="${'₹' + defaultRule.electricityTariffPerKwh + '/kWh'}">₹8.50/kWh</strong>
+                    </div>
+                    <div class="hero-stat-box">
+                        <span>Commercial Module</span>
+                        <strong th:text="${commercialRule.panelWattageWatts + ' W'}">585 W</strong>
+                    </div>
+                    <div class="hero-stat-box">
+                        <span>Commercial Tariff</span>
+                        <strong th:text="${'₹' + commercialRule.electricityTariffPerKwh + '/kWh'}">₹10.20/kWh</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="card-header-row">
+                <div>
+                    <span class="eyebrow">How It Works</span>
+                    <h2 th:text="${cmsBlocks['HOME_WORKFLOW'] != null ? cmsBlocks['HOME_WORKFLOW'].title : 'From Satellite Blueprint to Clean Power'}">
+                        From Satellite Blueprint to Clean Power
+                    </h2>
+                    <p class="muted-sm"
+                       th:text="${cmsBlocks['HOME_WORKFLOW'] != null ? cmsBlocks['HOME_WORKFLOW'].contentBody : 'Four connected modules power your solar journey.'}">
+                        Connected workflow.
+                    </p>
+                </div>
+                <a th:href="@{/estimator}" class="btn btn-primary">Start Step 1 &rarr;</a>
+            </div>
+
+            <div class="cards-grid-3 mt-24">
+                <div class="card">
+                    <span class="step-number">1</span>
+                    <h3>Draw Rooftop Polygon</h3>
+                    <p class="muted-sm">Trace corners on satellite imagery using Leaflet, choose roof structure &amp; shading, and get an instant <code>EST-</code> blueprint.</p>
+                    <div class="mt-16">
+                        <a th:href="@{/estimator}" class="btn btn-outline btn-sm">Open Estimator</a>
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="step-number">2</span>
+                    <h3>Book Site Survey</h3>
+                    <p class="muted-sm">Attach your <code>EST-</code> code to our spam-protected enquiry form to receive a trackable <code>LD-</code> reference code.</p>
+                    <div class="mt-16">
+                        <a th:href="@{/enquiry}" class="btn btn-outline btn-sm">Submit Enquiry</a>
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="step-number">3</span>
+                    <h3>Track Live Progress</h3>
+                    <p class="muted-sm">Monitor advisor assignment, scheduled site survey dates, and proposal progress anytime using your Lead Code.</p>
+                    <div class="mt-16">
+                        <a th:href="@{/track}" class="btn btn-outline btn-sm">Track Status</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-24">
+                <div class="card-header-row">
+                    <div>
+                        <span class="eyebrow">Proven Deployments</span>
+                        <h2>Featured Rooftop Solar Installations</h2>
+                    </div>
+                    <a th:href="@{/projects}" class="btn btn-outline btn-sm">View All Projects</a>
+                </div>
+
+                <div class="cards-grid-2 mt-16">
+                    <div class="card" th:each="study, iter : ${caseStudies}" th:if="${iter.index < 2}">
+                        <span class="badge badge-won" th:text="${study.propertyCategory + ' · ' + study.city}">Residential · Bengaluru</span>
+                        <h3 class="mt-16" th:text="${study.title}">Project Title</h3>
+                        <p class="muted-sm" th:text="${study.summary}">Summary</p>
+                        <div class="project-metrics">
+                            <span>Capacity: <strong th:text="${study.systemCapacityKw + ' kW'}">8 kW</strong></span>
+                            <span>Savings: <strong th:text="${'₹' + #numbers.formatDecimal(study.annualSavingsInr, 1, 'COMMA', 0, 'POINT') + '/yr'}">₹98,500/yr</strong></span>
+                            <span>Payback: <strong th:text="${study.paybackYears + ' yrs'}">3.9 yrs</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-24">
+                <div class="card-header-row">
+                    <div>
+                        <span class="eyebrow">Quick Answers</span>
+                        <h2>Frequently Asked Questions</h2>
+                    </div>
+                    <a th:href="@{/faq}" class="btn btn-outline btn-sm">All FAQs</a>
+                </div>
+                <div class="faq-list mt-16">
+                    <details class="card faq-item" th:each="faq, iter : ${faqs}" th:if="${iter.index < 3}">
+                        <summary>
+                            <span th:text="${faq.question}">Question</span>
+                            <span class="badge badge-new" th:text="${faq.category}">Category</span>
+                        </summary>
+                        <p th:text="${faq.answer}">Answer</p>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>
