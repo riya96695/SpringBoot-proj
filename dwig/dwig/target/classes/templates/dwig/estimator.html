@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Rooftop Solar Estimator | PS07 Solar</title>
+    <th:block id="page-head">
+        <link rel="stylesheet" th:href="@{/webjars/leaflet/1.9.4/leaflet.css}" />
+    </th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container">
+            <span class="eyebrow">Step 1 · Rooftop Solar Engine</span>
+            <h1>Draw Your Roof &amp; Get an Instant Solar Blueprint</h1>
+            <p class="lead-sub">Click points around your rooftop on the satellite map—or enter roof area manually—to calculate optimal kW capacity, panel count, annual savings, and payback period.</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container estimator-grid">
+            <!-- Left: Interactive Map + Polygon Controls -->
+            <div class="card map-card">
+                <div class="card-header-row">
+                    <div>
+                        <h2>1. Outline Your Rooftop</h2>
+                        <p class="muted-sm">Click 3+ corners on the map to trace your roof polygon. Switch cities or zoom in to any building.</p>
+                    </div>
+                    <div class="city-presets">
+                        <label for="cityPreset" class="sr-only">Jump to City</label>
+                        <select id="cityPreset" class="input-sm">
+                            <option value="12.9716,77.5946">Bengaluru (12.97°N)</option>
+                            <option value="28.6139,77.2090">New Delhi (28.61°N)</option>
+                            <option value="19.0760,72.8777">Mumbai (19.08°N)</option>
+                            <option value="18.5204,73.8567">Pune (18.52°N)</option>
+                            <option value="17.3850,78.4867">Hyderabad (17.39°N)</option>
+                            <option value="13.0827,80.2707">Chennai (13.08°N)</option>
+                        </select>
+                        <button type="button" id="btnLocateMe" class="btn btn-outline btn-sm">Use My GPS</button>
+                    </div>
+                </div>
+
+                <div class="map-toolbar">
+                    <button type="button" id="btnSampleRoof" class="btn btn-secondary btn-sm">Load Sample Roof</button>
+                    <button type="button" id="btnUndoVertex" class="btn btn-outline btn-sm">Undo Point</button>
+                    <button type="button" id="btnClearPolygon" class="btn btn-outline btn-sm">Clear Map</button>
+                    <span class="live-area-pill">
+                        Drawn Area: <strong id="liveAreaLabel">0.00</strong> m² (<span id="vertexCountLabel">0</span> pts)
+                    </span>
+                </div>
+
+                <div id="roofMap" class="roof-map-canvas" aria-label="Interactive rooftop map"></div>
+
+                <div class="config-panel">
+                    <h3>2. Roof &amp; Tariff Parameters</h3>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="manualAreaSqM">Or Enter Roof Area Manually (m²)</label>
+                            <input type="number" id="manualAreaSqM" min="5" max="100000" step="0.5"
+                                   placeholder="e.g. 120 (optional if polygon drawn)" />
+                            <small class="hint">Used automatically when fewer than 3 map points are plotted.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regionSelect">Tariff &amp; Equipment Profile</label>
+                            <select id="regionSelect">
+                                <option value="DEFAULT"
+                                        th:text="${defaultRule.ruleName + ' (₹' + defaultRule.electricityTariffPerKwh + '/kWh)'}">
+                                    Standard Residential Rooftop 2026
+                                </option>
+                                <option value="COMMERCIAL"
+                                        th:text="${commercialRule.ruleName + ' (₹' + commercialRule.electricityTariffPerKwh + '/kWh)'}">
+                                    Commercial High-Yield Array 2026
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roofTypeSelect">Roof Structure Type</label>
+                            <select id="roofTypeSelect">
+                                <option value="FLAT">Flat RCC Roof (100% layout factor)</option>
+                                <option value="TERRACE">Open Terrace (98% layout factor)</option>
+                                <option value="METAL">Industrial Metal Sheet (102% layout factor)</option>
+                                <option value="SLOPED">Sloped / Pitched Tile Roof (94% layout factor)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="shadingSlider">
+                                Sunlight Exposure (Shading Factor: <strong id="shadingValueLabel">1.00</strong>)
+                            </label>
+                            <input type="range" id="shadingSlider" min="0.40" max="1.00" step="0.05" value="1.00" />
+                            <small class="hint">1.00 = full sun · 0.75 = partial tree/parapet shade</small>
+                        </div>
+                    </div>
+
+                    <div id="estimatorError" class="alert alert-error hidden" role="alert"></div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btnCalculateEstimate" class="btn btn-primary btn-lg">
+                            Calculate Solar Estimate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Calculated Output + CTA to Dev's Lead Form -->
+            <div class="card results-card">
+                <div class="results-header">
+                    <div>
+                        <span class="eyebrow">Live Estimation Output</span>
+                        <h2>Solar System Summary</h2>
+                    </div>
+                    <span id="resEstimateCode" class="code-pill"
+                          th:text="${preloadedEstimate != null ? preloadedEstimate.estimateCode : 'READY'}">READY</span>
+                </div>
+
+                <div id="resultsEmptyState" class="empty-results"
+                     th:classappend="${preloadedEstimate != null ? ' hidden' : ''}">
+                    <p>Draw at least 3 corners on the rooftop map or enter a roof area in m², then click <strong>Calculate Solar Estimate</strong>.</p>
+                    <ul class="mini-highlights">
+                        <li>Geodesic WGS-84 rooftop area calculation</li>
+                        <li>Panel count &amp; kW sizing from live pricing rules</li>
+                        <li>Monthly &amp; annual ₹ bill savings + payback period</li>
+                    </ul>
+                </div>
+
+                <div id="resultsContent" th:classappend="${preloadedEstimate == null ? ' hidden' : ''}">
+                    <div class="kpi-highlight-grid">
+                        <div class="kpi-tile kpi-accent">
+                            <span class="kpi-label">Recommended System</span>
+                            <strong class="kpi-value"><span id="resCapacityKw"
+                                    th:text="${preloadedEstimate != null ? preloadedEstimate.systemCapacityKw : '0'}">0</span> kW</strong>
+                            <span class="kpi-meta"><span id="resPanelCount"
+                                    th:text="${preloadedEstimate != null ? preloadedEstimate.panelCount : '0'}">0</span> Solar Panels</span>
+                        </div>
+                        <div class="kpi-tile">
+                            <span class="kpi-label">Estimated Annual Savings</span>
+                            <strong class="kpi-value">₹<span id="resAnnualSavings"
+                                    th:text="${preloadedEstimate != null ? #numbers.formatDecimal(preloadedEstimate.estimatedAnnualSavings, 1, 'COMMA', 0, 'POINT') : '0'}">0</span></strong>
+                            <span class="kpi-meta">₹<span id="resMonthlySavings"
+                                    th:text="${preloadedEstimate != null ? #numbers.formatDecimal(preloadedEstimate.estimatedMonthlySavings, 1, 'COMMA', 0, 'POINT') : '0'}">0</span> / month</span>
+                        </div>
+                        <div class="kpi-tile">
+                            <span class="kpi-label">Turnkey Cost Estimate</span>
+                            <strong class="kpi-value">₹<span id="resInstallCost"
+                                    th:text="${preloadedEstimate != null ? #numbers.formatDecimal(preloadedEstimate.estimatedInstallationCost, 1, 'COMMA', 0, 'POINT') : '0'}">0</span></strong>
+                            <span class="kpi-meta">Payback in <strong id="resPaybackYears"
+                                    th:text="${preloadedEstimate != null ? preloadedEstimate.paybackYears : '0'}">0</strong> yrs</span>
+                        </div>
+                        <div class="kpi-tile">
+                            <span class="kpi-label">Clean Energy &amp; CO₂ Offset</span>
+                            <strong class="kpi-value"><span id="resAnnualKwh"
+                                    th:text="${preloadedEstimate != null ? #numbers.formatDecimal(preloadedEstimate.estimatedAnnualKwh, 1, 'COMMA', 0, 'POINT') : '0'}">0</span> kWh/yr</strong>
+                            <span class="kpi-meta"><span id="resCo2Offset"
+                                    th:text="${preloadedEstimate != null ? #numbers.formatDecimal(preloadedEstimate.co2OffsetKgPerYear, 1, 'COMMA', 0, 'POINT') : '0'}">0</span> kg CO₂/yr saved</span>
+                        </div>
+                    </div>
+
+                    <div class="spec-breakdown">
+                        <div class="spec-row"><span>Total Roof Area</span><strong id="resRoofArea"
+                                th:text="${preloadedEstimate != null ? preloadedEstimate.roofAreaSqM + ' m²' : '0 m²'}">0 m²</strong></div>
+                        <div class="spec-row"><span>Usable Solar Area</span><strong id="resUsableArea"
+                                th:text="${preloadedEstimate != null ? preloadedEstimate.usableAreaSqM + ' m²' : '0 m²'}">0 m²</strong></div>
+                        <div class="spec-row"><span>Monthly Generation</span><strong id="resMonthlyKwh"
+                                th:text="${preloadedEstimate != null ? preloadedEstimate.estimatedMonthlyKwh + ' kWh' : '0 kWh'}">0 kWh</strong></div>
+                        <div class="spec-row"><span>Pricing Rule Applied</span><strong id="resPricingRule"
+                                th:text="${preloadedEstimate != null ? preloadedEstimate.pricingRuleName : '-'}">-</strong></div>
+                    </div>
+
+                    <div class="cta-box">
+                        <h3>Lock In This Solar Estimate</h3>
+                        <p>Attach estimate <strong id="ctaEstimateCode"
+                                th:text="${preloadedEstimate != null ? preloadedEstimate.estimateCode : ''}"></strong> directly to a free engineering site survey &amp; custom quotation.</p>
+                        <a id="btnBookSiteSurvey"
+                           th:href="${preloadedEstimate != null ? '/enquiry?estimateCode=' + preloadedEstimate.estimateCode : '/enquiry'}"
+                           class="btn btn-primary btn-block">
+                            Request Site Survey &amp; Quote &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <div class="recent-estimates-box" th:if="${!#lists.isEmpty(recentEstimates)}">
+                    <h3>Recent Saved Estimates</h3>
+                    <ul class="recent-list">
+                        <li th:each="est : ${recentEstimates}">
+                            <a th:href="@{/estimator(code=${est.estimateCode})}">
+                                <strong th:text="${est.estimateCode}">EST-123</strong>
+                                <span th:text="${est.systemCapacityKw + ' kW · ' + est.roofAreaSqM + ' m²'}">5.5 kW</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script th:if="${preloadedEstimate != null}" th:inline="javascript">
+        window.__PRELOADED_ESTIMATE__ = /*[[${preloadedEstimate}]]*/ null;
+    </script>
+</main>
+
+<th:block id="page-scripts">
+    <script th:src="@{/webjars/leaflet/1.9.4/leaflet.js}"></script>
+    <script th:src="@{/js/dwig-estimator.js}"></script>
+</th:block>
+</body>
+</html>
