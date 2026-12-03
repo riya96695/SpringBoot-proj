@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title th:text="${'Lead ' + lead.leadCode + ' | PS07 Solar Admin'}">Lead Detail | PS07 Solar Admin</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container admin-header-flex">
+            <div>
+                <a th:href="@{/admin/leads}" class="breadcrumb-link">&larr; Back to Pipeline Dashboard</a>
+                <div class="title-with-badge">
+                    <h1 th:text="${lead.customerName + ' (' + lead.leadCode + ')'}">Customer (LD-123)</h1>
+                    <span class="badge" th:classappend="${lead.stage.badgeClass}" th:text="${lead.stageDisplayName}">Stage</span>
+                    <span th:if="${lead.spamFlagged}" class="badge badge-lost">SPAM FLAGGED</span>
+                </div>
+                <p class="lead-sub" th:text="${lead.propertyType.displayName + ' · ' + lead.city}">Residential · Bengaluru</p>
+            </div>
+            <form th:action="@{/admin/leads/{id}/spam(id=${lead.id})}" method="post">
+                <input type="hidden" name="spamFlagged" th:value="${!lead.spamFlagged}" />
+                <button type="submit"
+                        class="btn btn-sm"
+                        th:classappend="${lead.spamFlagged ? ' btn-secondary' : ' btn-outline'}"
+                        th:text="${lead.spamFlagged ? 'Restore Lead from Spam' : 'Flag as Spam'}">
+                    Flag as Spam
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div th:if="${flashSuccess}" class="alert alert-success mb-16" role="status" th:text="${flashSuccess}"></div>
+            <div th:if="${flashError}" class="alert alert-error mb-16" role="alert" th:text="${flashError}"></div>
+
+            <div class="detail-grid">
+                <!-- Left Column: Customer Info + Linked Blueprint + Activity History -->
+                <div class="detail-main-col">
+                    <div class="card">
+                        <h2>Customer &amp; Site Information</h2>
+                        <div class="spec-breakdown">
+                            <div class="spec-row"><span>Lead Code</span><strong th:text="${lead.leadCode}">LD-123</strong></div>
+                            <div class="spec-row"><span>Email</span><strong th:text="${lead.email}">email</strong></div>
+                            <div class="spec-row"><span>Phone / WhatsApp</span><strong th:text="${lead.phone}">phone</strong></div>
+                            <div class="spec-row"><span>City &amp; PIN</span><strong th:text="${lead.city + (lead.pincode != null ? ' - ' + lead.pincode : '')}">City</strong></div>
+                            <div class="spec-row" th:if="${lead.address != null}"><span>Street Address</span><strong th:text="${lead.address}">Address</strong></div>
+                            <div class="spec-row" th:if="${lead.monthlyElectricityBill != null}">
+                                <span>Monthly Bill</span>
+                                <strong th:text="${'₹' + #numbers.formatDecimal(lead.monthlyElectricityBill, 1, 'COMMA', 0, 'POINT')}">₹0</strong>
+                            </div>
+                            <div class="spec-row" th:if="${lead.roofAreaSqM != null}">
+                                <span>Roof Area</span>
+                                <strong th:text="${lead.roofAreaSqM + ' m²'}">100 m²</strong>
+                            </div>
+                            <div class="spec-row" th:if="${lead.customerNotes != null}">
+                                <span>Customer Notes</span>
+                                <strong th:text="${lead.customerNotes}">Notes</strong>
+                            </div>
+                            <div class="spec-row" th:if="${lead.createdAt != null}">
+                                <span>Submitted On</span>
+                                <strong th:text="${#temporals.format(lead.createdAt, 'dd MMM yyyy, HH:mm')}">Date</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-24" th:if="${linkedEstimate != null}">
+                        <div class="card-header-row">
+                            <div>
+                                <span class="eyebrow">Linked Dwig Blueprint</span>
+                                <h2 th:text="${linkedEstimate.estimateCode}">EST-123</h2>
+                            </div>
+                            <a th:href="@{/estimator(code=${linkedEstimate.estimateCode})}" class="btn btn-outline btn-sm">
+                                Open on Map
+                            </a>
+                        </div>
+                        <div class="kpi-highlight-grid">
+                            <div class="kpi-tile kpi-accent">
+                                <span class="kpi-label">Capacity</span>
+                                <strong class="kpi-value" th:text="${linkedEstimate.systemCapacityKw + ' kW'}">5 kW</strong>
+                                <span class="kpi-meta" th:text="${linkedEstimate.panelCount + ' panels'}">10 panels</span>
+                            </div>
+                            <div class="kpi-tile">
+                                <span class="kpi-label">Est. Cost</span>
+                                <strong class="kpi-value" th:text="${'₹' + #numbers.formatDecimal(linkedEstimate.estimatedInstallationCost, 1, 'COMMA', 0, 'POINT')}">₹0</strong>
+                                <span class="kpi-meta" th:text="${'Payback: ' + linkedEstimate.paybackYears + ' yrs'}">4 yrs</span>
+                            </div>
+                        </div>
+                        <div class="spec-breakdown mt-16">
+                            <div class="spec-row"><span>Roof / Usable Area</span><strong th:text="${linkedEstimate.roofAreaSqM + ' m² / ' + linkedEstimate.usableAreaSqM + ' m²'}">100 / 75</strong></div>
+                            <div class="spec-row"><span>Annual Yield</span><strong th:text="${#numbers.formatDecimal(linkedEstimate.estimatedAnnualKwh, 1, 'COMMA', 0, 'POINT') + ' kWh/yr'}">7000 kWh/yr</strong></div>
+                            <div class="spec-row"><span>Annual Savings</span><strong th:text="${'₹' + #numbers.formatDecimal(linkedEstimate.estimatedAnnualSavings, 1, 'COMMA', 0, 'POINT')}">₹60,000</strong></div>
+                            <div class="spec-row"><span>Pricing Rule</span><strong th:text="${linkedEstimate.pricingRuleName}">Rule</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Timeline -->
+                    <div class="card mt-24">
+                        <h2>Sales Activity &amp; Audit Timeline</h2>
+                        <div th:if="${#lists.isEmpty(activities)}" class="empty-results">
+                            <p>No sales updates or notes logged yet for this lead.</p>
+                        </div>
+                        <ul class="activity-timeline" th:if="${!#lists.isEmpty(activities)}">
+                            <li th:each="act : ${activities}" class="activity-item">
+                                <div class="activity-meta">
+                                    <span class="badge badge-new" th:text="${act.activityType.name()}">NOTE</span>
+                                    <strong th:text="${act.actorUsername}">admin</strong>
+                                    <span class="muted-xs" th:if="${act.createdAt != null}"
+                                          th:text="${#temporals.format(act.createdAt, 'dd MMM yyyy HH:mm')}">Time</span>
+                                </div>
+                                <div class="activity-stage-change muted-xs"
+                                     th:if="${act.previousStage != null and act.newStage != null and act.previousStage != act.newStage}">
+                                    Stage: <strong th:text="${act.previousStage.displayName}">New</strong> &rarr;
+                                    <strong th:text="${act.newStage.displayName}">Contacted</strong>
+                                </div>
+                                <p class="activity-note" th:text="${act.noteContent}">Note</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Stage Progression + Note Logging -->
+                <div class="detail-side-col">
+                    <div class="card">
+                        <h2>Update Stage &amp; Assignment</h2>
+                        <form th:action="@{/admin/leads/{id}/stage(id=${lead.id})}" th:object="${stageForm}" method="post">
+                            <div class="form-group">
+                                <label for="newStage">Pipeline Stage *</label>
+                                <select id="newStage" th:field="*{newStage}" required>
+                                    <option th:each="stg : ${stages}" th:value="${stg}" th:text="${stg.displayName}">Stage</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="assignedSalesRep">Assigned Sales Advisor</label>
+                                <input type="text" id="assignedSalesRep" th:field="*{assignedSalesRep}" placeholder="e.g. Priyanka Rao" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nextFollowUpDate">Next Follow-Up Date</label>
+                                <input type="date" id="nextFollowUpDate" name="nextFollowUpDate"
+                                       th:value="${stageForm.nextFollowUpDate != null ? #temporals.format(stageForm.nextFollowUpDate, 'yyyy-MM-dd') : ''}" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="stageNote">Transition Summary (Optional)</label>
+                                <textarea id="stageNote" rows="3" th:field="*{note}"
+                                          placeholder="Reason for stage move, survey slot, or quotation details..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">Save Stage Update</button>
+                        </form>
+                    </div>
+
+                    <div class="card mt-24">
+                        <h2>Log Sales Call or Note</h2>
+                        <form th:action="@{/admin/leads/{id}/notes(id=${lead.id})}" th:object="${noteForm}" method="post">
+                            <div class="form-group">
+                                <label for="activityType">Activity Type</label>
+                                <select id="activityType" th:field="*{activityType}">
+                                    <option value="NOTE">Internal Sales Note</option>
+                                    <option value="CALL_LOGGED">Customer Call Logged</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="noteContent">Details *</label>
+                                <textarea id="noteContent" rows="4" th:field="*{note}" required
+                                          placeholder="Summarize call outcome, roof condition, or customer questions..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-secondary btn-block">Add Activity Log</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>
