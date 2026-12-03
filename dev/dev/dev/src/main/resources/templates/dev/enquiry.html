@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Book Free Solar Site Survey | PS07 Solar</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container">
+            <span class="eyebrow">Step 2 · Customer Lead Capture</span>
+            <h1>Request a Free Engineering Site Survey &amp; Quote</h1>
+            <p class="lead-sub">Share your property details and optionally attach your rooftop solar blueprint so our engineers can prepare a formal proposal.</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container enquiry-layout">
+            <div class="card">
+                <h2>Your Solar Enquiry Details</h2>
+
+                <div th:if="${formError}" class="alert alert-error" role="alert" th:text="${formError}"></div>
+
+                <form th:action="@{/enquiry}" th:object="${leadForm}" method="post" novalidate>
+                    <input type="hidden" th:field="*{formLoadedAtMs}" />
+
+                    <!-- Honeypot trap hidden from human visitors -->
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="websiteUrl">Website URL</label>
+                        <input type="text" id="websiteUrl" th:field="*{websiteUrl}" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="customerName">Full Name *</label>
+                            <input type="text" id="customerName" th:field="*{customerName}" placeholder="e.g. Aarav Sharma" required />
+                            <span class="field-error" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" th:field="*{email}" placeholder="aarav@example.com" required />
+                            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone / WhatsApp *</label>
+                            <input type="tel" id="phone" th:field="*{phone}" placeholder="+91 98765 43210" required />
+                            <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" th:field="*{city}" placeholder="e.g. Bengaluru" required />
+                            <span class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pincode">PIN / Postal Code</label>
+                            <input type="text" id="pincode" th:field="*{pincode}" placeholder="560001" />
+                            <span class="field-error" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="propertyType">Property Type *</label>
+                            <select id="propertyType" th:field="*{propertyType}">
+                                <option th:each="pt : ${propertyTypes}"
+                                        th:value="${pt}"
+                                        th:text="${pt.displayName}">Residential</option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('propertyType')}" th:errors="*{propertyType}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="monthlyElectricityBill">Avg Monthly Electricity Bill (₹)</label>
+                            <input type="number" id="monthlyElectricityBill" th:field="*{monthlyElectricityBill}"
+                                   min="0" step="100" placeholder="e.g. 6500" />
+                            <span class="field-error" th:if="${#fields.hasErrors('monthlyElectricityBill')}" th:errors="*{monthlyElectricityBill}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roofAreaSqM">Approx. Roof Area (m²)</label>
+                            <input type="number" id="roofAreaSqM" th:field="*{roofAreaSqM}"
+                                   min="5" max="100000" step="0.5" placeholder="e.g. 110" />
+                            <span class="field-error" th:if="${#fields.hasErrors('roofAreaSqM')}" th:errors="*{roofAreaSqM}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Street / Landmark Address</label>
+                        <input type="text" id="address" th:field="*{address}" placeholder="House/Building name, road, locality" />
+                        <span class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estimateCode">Attached Solar Estimate Code (Optional)</label>
+                        <input type="text" id="estimateCode" th:field="*{estimateCode}" placeholder="e.g. EST-A1B2C3D4" />
+                        <small class="hint">Don't have one yet? <a th:href="@{/estimator}">Draw your roof in the Solar Estimator</a> first.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerNotes">Project Notes or Preferred Survey Slot</label>
+                        <textarea id="customerNotes" rows="3" th:field="*{customerNotes}"
+                                  placeholder="Share roof access notes, net-metering questions, or preferred callback time..."></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('customerNotes')}" th:errors="*{customerNotes}"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">Submit Solar Enquiry</button>
+                </form>
+            </div>
+
+            <!-- Right sidebar: attached estimate or guidance -->
+            <aside class="enquiry-sidebar">
+                <div class="card estimate-attach-card" th:if="${attachedEstimate != null}">
+                    <span class="eyebrow">Linked Roof Blueprint</span>
+                    <h3 th:text="${attachedEstimate.estimateCode}">EST-12345678</h3>
+                    <div class="spec-breakdown">
+                        <div class="spec-row"><span>System Capacity</span><strong th:text="${attachedEstimate.systemCapacityKw + ' kW'}">5.5 kW</strong></div>
+                        <div class="spec-row"><span>Panel Count</span><strong th:text="${attachedEstimate.panelCount + ' Panels'}">10 Panels</strong></div>
+                        <div class="spec-row"><span>Roof Area</span><strong th:text="${attachedEstimate.roofAreaSqM + ' m²'}">100 m²</strong></div>
+                        <div class="spec-row"><span>Est. Cost</span><strong th:text="${'₹' + #numbers.formatDecimal(attachedEstimate.estimatedInstallationCost, 1, 'COMMA', 0, 'POINT')}">₹300,000</strong></div>
+                        <div class="spec-row"><span>Annual Savings</span><strong th:text="${'₹' + #numbers.formatDecimal(attachedEstimate.estimatedAnnualSavings, 1, 'COMMA', 0, 'POINT')}">₹60,000</strong></div>
+                        <div class="spec-row"><span>Payback</span><strong th:text="${attachedEstimate.paybackYears + ' yrs'}">4.5 yrs</strong></div>
+                    </div>
+                    <a th:href="@{/estimator(code=${attachedEstimate.estimateCode})}" class="btn btn-outline btn-sm btn-block">
+                        Adjust Roof Polygon
+                    </a>
+                </div>
+
+                <div class="card" th:if="${attachedEstimate == null}">
+                    <h3>Attach a Rooftop Blueprint</h3>
+                    <p>Want an estimate attached to your enquiry? Use our interactive satellite estimator to measure your roof in under 60 seconds.</p>
+                    <a th:href="@{/estimator}" class="btn btn-secondary btn-block">Launch Rooftop Estimator</a>
+                </div>
+
+                <div class="card trust-card">
+                    <h3>What Happens Next?</h3>
+                    <ol class="steps-ol">
+                        <li><strong>Instant Reference ID:</strong> Receive a trackable Lead Code immediately.</li>
+                        <li><strong>24-Hour Engineer Call:</strong> Confirm roof shadow &amp; sanctioned load details.</li>
+                        <li><strong>3D Layout &amp; Subsidy Quote:</strong> Final structural and MNRE/DISCOM proposal.</li>
+                    </ol>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>
