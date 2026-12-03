@@ -1,0 +1,16 @@
+dwig\dwig\dto\EstimateRequest.class
+dwig\dwig\controller\DwigExceptionHandler.class
+dwig\dwig\dto\PricingRuleDto.class
+dwig\dwig\entity\PricingRule.class
+dwig\dwig\service\PricingRuleService.class
+dwig\dwig\service\RoofGeometryService$GeometrySummary.class
+dwig\dwig\App.class
+dwig\dwig\controller\SolarEstimateRestController.class
+dwig\dwig\controller\EstimatorPageController.class
+dwig\dwig\repository\RoofEstimateRepository.class
+dwig\dwig\service\SolarEstimationService.class
+dwig\dwig\entity\RoofEstimate.class
+dwig\dwig\repository\PricingRuleRepository.class
+dwig\dwig\service\RoofGeometryService.class
+dwig\dwig\dto\GeoPointDto.class
+dwig\dwig\dto\EstimateResponse.class

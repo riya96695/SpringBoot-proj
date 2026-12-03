@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: dwig.dwig.service.SolarEstimationServiceTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.023 s -- in dwig.dwig.service.SolarEstimationServiceTest
