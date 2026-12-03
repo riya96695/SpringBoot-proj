@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Enquiry Confirmed | PS07 Solar</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="section-pad">
+        <div class="container narrow-container">
+            <div class="card success-card">
+                <span class="badge badge-won">Enquiry Received</span>
+                <h1>Thank You, <span th:text="${lead.customerName}">Customer</span>!</h1>
+                <p>Your solar site survey request has been logged with our engineering team.</p>
+
+                <div class="code-banner">
+                    <span>Your Trackable Lead Code</span>
+                    <strong th:text="${lead.leadCode}">LD-12345678</strong>
+                </div>
+
+                <div class="spec-breakdown">
+                    <div class="spec-row"><span>Pipeline Stage</span><strong th:text="${lead.stageDisplayName}">New Enquiry</strong></div>
+                    <div class="spec-row"><span>Property &amp; City</span><strong th:text="${lead.propertyType.displayName + ' · ' + lead.city}">Residential</strong></div>
+                    <div class="spec-row" th:if="${lead.estimateCode != null}">
+                        <span>Attached Solar Blueprint</span>
+                        <strong th:text="${lead.estimateCode + ' (' + lead.estimatedCapacityKw + ' kW)'}">EST-123</strong>
+                    </div>
+                    <div class="spec-row" th:if="${lead.estimatedInstallationCost != null}">
+                        <span>Estimated Project Value</span>
+                        <strong th:text="${'₹' + #numbers.formatDecimal(lead.estimatedInstallationCost, 1, 'COMMA', 0, 'POINT')}">₹300,000</strong>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <a th:href="@{/track(leadCode=${lead.leadCode})}" class="btn btn-primary">Track Enquiry Status</a>
+                    <a th:href="@{/estimator}" class="btn btn-outline">Run Another Estimate</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>

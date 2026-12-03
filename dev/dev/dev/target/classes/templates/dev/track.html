@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Track Enquiry Status | PS07 Solar</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container">
+            <span class="eyebrow">Live Pipeline Tracker</span>
+            <h1>Track Your Solar Site Survey &amp; Proposal</h1>
+            <p class="lead-sub">Enter the Lead Code from your confirmation screen (e.g. <code>LD-XXXXXXXX</code>) to view live progress.</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container narrow-container">
+            <div class="card">
+                <form th:action="@{/track}" method="get" class="inline-search-form">
+                    <input type="text" name="leadCode" th:value="${searchedCode}" placeholder="Enter Lead Code (e.g. LD-1234ABCD)" required />
+                    <button type="submit" class="btn btn-primary">Check Status</button>
+                </form>
+
+                <div th:if="${trackError}" class="alert alert-error mt-16" th:text="${trackError}"></div>
+
+                <div th:if="${trackedLead != null}" class="mt-24">
+                    <div class="results-header">
+                        <div>
+                            <span class="eyebrow">Current Stage</span>
+                            <h2 th:text="${trackedLead.stageDisplayName}">New Enquiry</h2>
+                        </div>
+                        <span class="code-pill" th:text="${trackedLead.leadCode}">LD-123</span>
+                    </div>
+
+                    <div class="spec-breakdown">
+                        <div class="spec-row"><span>Customer</span><strong th:text="${trackedLead.customerName}">Name</strong></div>
+                        <div class="spec-row"><span>City</span><strong th:text="${trackedLead.city}">Bengaluru</strong></div>
+                        <div class="spec-row" th:if="${trackedLead.estimateCode != null}">
+                            <span>Solar Estimate</span>
+                            <strong th:text="${trackedLead.estimateCode + ' (' + trackedLead.estimatedCapacityKw + ' kW)'}">EST</strong>
+                        </div>
+                        <div class="spec-row" th:if="${trackedLead.assignedSalesRep != null}">
+                            <span>Assigned Solar Advisor</span>
+                            <strong th:text="${trackedLead.assignedSalesRep}">Advisor</strong>
+                        </div>
+                        <div class="spec-row" th:if="${trackedLead.nextFollowUpDate != null}">
+                            <span>Scheduled Follow-Up</span>
+                            <strong th:text="${trackedLead.nextFollowUpDate}">2026-12-05</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>
