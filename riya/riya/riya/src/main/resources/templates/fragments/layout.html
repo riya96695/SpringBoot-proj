@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(pageTitleTag, pageHead, pageContent, pageScripts)">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:replace="${pageTitleTag}">PS07 Solar</title>
+    <meta name="description"
+          th:content="${metaDescription != null ? metaDescription : 'PS07 Solar Website, Interactive Rooftop Estimator, Lead Capture & Sales Pipeline'}" />
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}" />
+    <link rel="stylesheet" th:href="@{/css/ps07-solar.css}" />
+    <th:block th:replace="${pageHead}"></th:block>
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-inner">
+        <a th:href="@{/}" class="brand-mark">
+            <span class="brand-sun" aria-hidden="true">&#9728;</span>
+            <span>PS07 <strong>Solar</strong></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            <a th:href="@{/}" class="nav-link" th:classappend="${currentPath == '/' or currentPath == '/home' ? ' active' : ''}">Home</a>
+            <a th:href="@{/estimator}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/estimator') or #strings.startsWith(currentPath, '/calculator') ? ' active' : ''}">Solar Estimator</a>
+            <a th:href="@{/enquiry}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/enquiry') or #strings.startsWith(currentPath, '/quote') ? ' active' : ''}">Book Survey</a>
+            <a th:href="@{/track}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/track') ? ' active' : ''}">Track Lead</a>
+            <a th:href="@{/projects}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/projects') ? ' active' : ''}">Projects</a>
+            <a th:href="@{/about}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/about') ? ' active' : ''}">About</a>
+            <a th:href="@{/faq}" class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/faq') ? ' active' : ''}">FAQ</a>
+        </nav>
+
+        <div class="nav-actions">
+            <th:block sec:authorize="isAuthenticated()">
+                <a th:href="@{/admin/leads}" class="btn btn-secondary btn-sm"
+                   th:classappend="${#strings.startsWith(currentPath, '/admin/leads') or currentPath == '/admin' ? ' nav-btn-active' : ''}">Pipeline</a>
+                <a th:href="@{/admin/cms}" class="btn btn-outline btn-sm">CMS</a>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+                </form>
+            </th:block>
+            <th:block sec:authorize="!isAuthenticated()">
+                <a th:href="@{/estimator}" class="btn btn-primary btn-sm">Estimate Roof</a>
+                <a th:href="@{/login}" class="btn btn-outline btn-sm">Admin Login</a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<th:block th:replace="${pageContent}"></th:block>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div>
+            <div class="brand-mark footer-brand">
+                <span class="brand-sun" aria-hidden="true">&#9728;</span>
+                <span>PS07 <strong>Solar</strong></span>
+            </div>
+            <p class="footer-copy">Precision rooftop geometry estimation, verified lead capture, live pipeline management, and clean solar deployment across India.</p>
+            <p class="footer-meta">Modules: Dwig (Estimator) · Dev (Lead Capture) · Priyanka (Sales Pipeline) · Riya (Website &amp; CMS)</p>
+        </div>
+        <div>
+            <h4>Customer Tools</h4>
+            <ul class="footer-links">
+                <li><a th:href="@{/estimator}">Rooftop Solar Estimator</a></li>
+                <li><a th:href="@{/enquiry}">Request Free Site Survey</a></li>
+                <li><a th:href="@{/track}">Track Enquiry Status</a></li>
+                <li><a th:href="@{/projects}">Installation Case Studies</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Company &amp; Admin</h4>
+            <ul class="footer-links">
+                <li><a th:href="@{/about}">About PS07 Solar</a></li>
+                <li><a th:href="@{/faq}">Solar &amp; Subsidy FAQ</a></li>
+                <li><a th:href="@{/admin/leads}">Sales Pipeline Console</a></li>
+                <li><a th:href="@{/sitemap.xml}">XML Sitemap</a> · <a th:href="@{/robots.txt}">robots.txt</a></li>
+            </ul>
+        </div>
+    </div>
+</footer>
+
+<th:block th:replace="${pageScripts}"></th:block>
+</body>
+</html>

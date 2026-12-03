@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Solar Estimator &amp; Subsidy FAQ | PS07 Solar</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container">
+            <span class="eyebrow">Knowledge Base · CMS FAQs</span>
+            <h1>Frequently Asked Questions</h1>
+            <p class="lead-sub">Everything you need to know about satellite rooftop sizing, MNRE subsidies, net metering, installation timelines, and enquiry tracking.</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container narrow-container">
+            <div class="faq-list">
+                <details class="card faq-item" th:each="faq, iter : ${faqs}" th:open="${iter.index == 0}">
+                    <summary>
+                        <span th:text="${faq.question}">Question</span>
+                        <span class="badge badge-new" th:text="${faq.category}">Category</span>
+                    </summary>
+                    <p th:text="${faq.answer}">Answer</p>
+                </details>
+            </div>
+
+            <div class="card mt-24">
+                <h3>Still Have Questions About Your Roof?</h3>
+                <p class="muted-sm">Submit a quick enquiry or run an instant roof area calculation.</p>
+                <div class="actions-row mt-16">
+                    <a th:href="@{/estimator}" class="btn btn-primary">Try Estimator</a>
+                    <a th:href="@{/enquiry}" class="btn btn-secondary">Ask an Engineer</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>Solar Installation Case Studies | PS07 Solar</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container">
+            <span class="eyebrow">Portfolio · CMS Case Studies</span>
+            <h1>Commissioned Rooftop Solar Installations</h1>
+            <p class="lead-sub">Verified kW capacity, annual electricity savings, and payback periods across residential, commercial, industrial, and institutional roofs.</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="cards-grid-2">
+                <article class="card" th:each="study : ${caseStudies}">
+                    <div class="card-header-row">
+                        <span class="badge badge-won" th:text="${study.propertyCategory + ' · ' + study.city}">Category</span>
+                        <span class="code-pill" th:text="${study.systemCapacityKw + ' kW'}">8.25 kW</span>
+                    </div>
+                    <h2 class="mt-16" th:text="${study.title}">Case Study Title</h2>
+                    <p th:text="${study.summary}">Summary</p>
+                    <div class="project-metrics">
+                        <span>Annual Savings: <strong th:text="${'₹' + #numbers.formatDecimal(study.annualSavingsInr, 1, 'COMMA', 0, 'POINT')}">₹98,500</strong></span>
+                        <span>Payback: <strong th:text="${study.paybackYears + ' yrs'}">3.9 yrs</strong></span>
+                        <span>Impact: <strong th:text="${study.highlightMetric}">Metric</strong></span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="cta-box mt-24">
+                <h3>Want Similar Savings on Your Rooftop?</h3>
+                <p>Trace your roof polygon in our interactive satellite estimator and attach your blueprint to a free engineering survey.</p>
+                <div class="actions-row">
+                    <a th:href="@{/estimator}" class="btn btn-primary">Launch Rooftop Estimator</a>
+                    <a th:href="@{/enquiry}" class="btn btn-outline">Book Free Survey</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>

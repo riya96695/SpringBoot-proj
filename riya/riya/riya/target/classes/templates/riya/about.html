@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::#page-head}, ~{::#page-content}, ~{::#page-scripts})}">
+<head>
+    <title>About PS07 Solar | Engineering &amp; Clean Energy Mission</title>
+    <th:block id="page-head"></th:block>
+</head>
+<body>
+<main id="page-content">
+    <section class="page-header-band">
+        <div class="container">
+            <span class="eyebrow">About PS07 Solar · Riya CMS Module</span>
+            <h1 th:text="${cmsBlocks['ABOUT_MISSION'] != null ? cmsBlocks['ABOUT_MISSION'].title : 'Engineering-First Solar Adoption Across India'}">
+                Engineering-First Solar Adoption
+            </h1>
+            <p class="lead-sub"
+               th:text="${cmsBlocks['ABOUT_MISSION'] != null ? cmsBlocks['ABOUT_MISSION'].contentBody : 'Precision rooftop estimation and certified execution.'}">
+                Mission description.
+            </p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container cards-grid-2">
+            <div class="card">
+                <span class="eyebrow">Quality Standards</span>
+                <h2 th:text="${cmsBlocks['ABOUT_QUALITY'] != null ? cmsBlocks['ABOUT_QUALITY'].title : 'Tier-1 Hardware & 25-Year Performance Assurance'}">
+                    Tier-1 Hardware
+                </h2>
+                <p th:text="${cmsBlocks['ABOUT_QUALITY'] != null ? cmsBlocks['ABOUT_QUALITY'].contentBody : 'IEC-certified panels and turnkey execution.'}">
+                    Details.
+                </p>
+                <div class="actions-row mt-16">
+                    <a th:href="@{/estimator}" class="btn btn-primary">Estimate Your Roof</a>
+                    <a th:href="@{/projects}" class="btn btn-outline">See Case Studies</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="eyebrow">Contact &amp; Engineering Desk</span>
+                <h2 th:text="${cmsBlocks['CONTACT_INFO'] != null ? cmsBlocks['CONTACT_INFO'].title : 'PS07 Solar Engineering Desk'}">
+                    Engineering Desk
+                </h2>
+                <p th:text="${cmsBlocks['CONTACT_INFO'] != null ? cmsBlocks['CONTACT_INFO'].contentBody : 'Bengaluru · hello@ps07solar.in'}">
+                    Contact details.
+                </p>
+                <div class="spec-breakdown mt-16">
+                    <div class="spec-row"><span>Estimation Engine</span><strong>Dwig (WGS-84 &amp; Live Tariff Rules)</strong></div>
+                    <div class="spec-row"><span>Lead Capture &amp; Anti-Spam</span><strong>Dev (Estimate Linking &amp; Rate Limits)</strong></div>
+                    <div class="spec-row"><span>Sales Pipeline CRM</span><strong>Priyanka (Stage Audit &amp; CSV Export)</strong></div>
+                    <div class="spec-row"><span>Website, CMS &amp; SEO</span><strong>Riya (Unified Entry, Security &amp; Sitemap)</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block id="page-scripts"></th:block>
+</body>
+</html>
